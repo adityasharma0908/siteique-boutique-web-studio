@@ -23,28 +23,39 @@ export default function AdminDashboard() {
 
   const token = localStorage.getItem("siteique_token");
 
-  const fetchInquiries = async () => {
-    try {
-      const response = await fetch(`${API_URL}/api/inquiries`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) throw new Error("Failed to fetch inquiries");
-
-      const data = await response.json();
-      setInquiries(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchInquiries();
-  }, []);
+    let cancelled = false;
+
+    const loadInquiries = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/inquiries`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch inquiries");
+
+        const data = await response.json();
+
+        if (!cancelled) {
+          setInquiries(data);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadInquiries();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const updateStatus = async (id: number, status: string) => {
     try {
