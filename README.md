@@ -75,7 +75,12 @@ https://siteique-boutique-web-studio.vercel.app/admin/login
 
 ## 🛠️ Tech Stack
 
-### Frontend
+### Existing hosted deployment
+
+The original hosted setup remains documented below. The Docker/EC2 setup above
+is the reproducible deployment path used by the CI/CD workflow.
+
+#### Frontend
 - React
 - TypeScript
 - Vite
@@ -83,7 +88,7 @@ https://siteique-boutique-web-studio.vercel.app/admin/login
 - GSAP
 - React Router
 
-### Backend
+#### Backend
 - Node.js
 - Express.js
 - TypeScript
@@ -316,6 +321,26 @@ Never commit environment files or secret values to GitHub.
 
 ## 📦 Production Deployment
 
+### Docker Compose / AWS EC2
+
+The repository now includes a production-ready Docker path:
+
+```bash
+cp .env.example .env
+# Set strong database, JWT, and production domain values in .env
+docker compose up -d --build
+```
+
+The stack contains separate frontend and backend images plus PostgreSQL. The
+frontend is built with `VITE_API_URL=/api`, and the backend exposes a
+`/health` endpoint for container checks. For EC2, use the scripts in
+`deploy/ec2/` to install Docker, Nginx, UFW, and SSH hardening. Nginx routes
+the public HTTPS traffic to the frontend and `/api` traffic to the backend.
+
+Pushes to `main` run `.github/workflows/ci-cd.yml`, which tests both apps,
+publishes images to GitHub Container Registry, and deploys the commit SHA when
+the EC2 secrets are configured.
+
 ### Frontend
 
 The React frontend is deployed using **Vercel**.
@@ -332,7 +357,7 @@ Output Directory: dist
 
 The Express API is deployed using **Render**.
 
-### Database
+#### Database
 
 The production PostgreSQL database is hosted using **Supabase**.
 
